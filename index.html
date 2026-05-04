@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>永夜星河·数字角色互动宇宙</title>
+    <style>
+        :root { --primary: #ff5c5c; --bg: #0a0a0a; --panel: #141414; --text: #eee; --gray: #262626; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: "PingFang SC", sans-serif; overflow: hidden; }
+
+        header { height: 65px; background: #000; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; border-bottom: 1px solid #333; }
+        .product-name { font-weight: bold; color: var(--primary); font-size: 1.1rem; letter-spacing: 1px; }
+        .view-controls { display: flex; gap: 12px; }
+        .btn-view { background: #1a1a1a; border: 1px solid #444; color: #aaa; padding: 7px 18px; border-radius: 4px; cursor: pointer; transition: 0.3s; }
+        .btn-view.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: bold; }
+
+        main { display: flex; height: calc(100vh - 105px); position: relative; }
+        .video-container { flex: 1; background: #000; position: relative; display: flex; flex-direction: column; }
+        #mainVideo { width: 100%; flex: 1; outline: none; }
+        
+        #aiPanel { width: 340px; background: var(--panel); border-left: 1px solid #222; display: flex; flex-direction: column; transition: 0.3s; }
+        .chat-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .bubble { padding: 12px 16px; border-radius: 12px; font-size: 0.95rem; line-height: 1.5; max-width: 85%; }
+        .bubble.npc { background: var(--gray); align-self: flex-start; }
+        .bubble.user { background: var(--primary); align-self: flex-end; }
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: #000; border-radius: 12px; width: 90%; max-width: 1100px; height: 85vh; border: 1px solid #333; overflow: hidden; display: flex; flex-direction: column; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="product-name">永夜星河·数字角色互动宇宙</div>
+    <div class="view-controls">
+        <button class="btn-view active" onclick="switchView('system', this)">观众视角</button>
+        <button class="btn-view" onclick="switchView('miaomiao', this)">凌妙妙视角</button>
+        <button class="btn-view" onclick="switchView('musheng', this)">慕声视角</button>
+    </div>
+</header>
+
+<main>
+    <div class="video-container">
+        <!-- 重点：视频文件名需与仓库一致 -->
+        <video id="mainVideo" controls playsinline>
+            <source id="videoSource" src="video.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <aside id="aiPanel">
+        <div style="padding:20px; border-bottom:1px solid #222;">
+            <select class="identity-select" id="personaSelect" style="width:100%; padding:8px; background:#222; color:#fff; border:none; border-radius:4px;">
+                <option value="assistant">AI陪伴助手</option>
+                <option value="miaomiao">凌妙妙</option>
+                <option value="musheng">慕声</option>
+            </select>
+        </div>
+        <div class="chat-area" id="chatArea"></div>
+    </aside>
+</main>
+
+<!-- 旁白音频文件 -->
+<audio id="miaomiaoVO" src="miaomiao_audio.mp3"></audio>
+
+<script>
+    const video = document.getElementById('mainVideo');
+    const voAudio = document.getElementById('miaomiaoVO');
+    const vSource = document.getElementById('videoSource');
+    let currentView = 'system';
+    let voPlayed = false; // 标记旁白是否播放过
+
+    // 视角切换逻辑
+    function switchView(view, btn) {
+        const currentTime = video.currentTime;
+        currentView = view;
+        voPlayed = false; // 每次切换视角重置旁白状态
+        
+        document.querySelectorAll('.btn-view').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // 根据仓库截图文件名匹配路径
+        const videoMap = {
+            'system': 'video.mp4',
+            'miaomiao': 'video_Miaomiao.mp4',
+            'musheng': 'video_Musheng.mp4'
+        };
+
+        vSource.src = videoMap[view];
+        video.load();
+        video.currentTime = currentTime;
+        video.play();
+
+        // 联动右侧AI面板身份
+        if(view !== 'system') {
+            document.getElementById('personaSelect').value = view;
+        }
+    }
+
+    // 实时监听视频进度触发旁白
+    video.ontimeupdate = () => {
+        // 逻辑：仅在凌妙妙视角下，且进度到达 02:08 (128秒) 时播放
+        if (currentView === 'miaomiao' && video.currentTime >= 128 && !voPlayed) {
+            voPlayed = true;
+            
+            // 优雅播放：调低视频音量，突出旁白
+            video.volume = 0.3;
+            voAudio.play();
+            
+            // 旁白结束恢复音量
+            voAudio.onended = () => {
+                video.volume = 1.0;
+            };
+
+            // 同时在聊天框弹出系统提示，增加代入感
+            addChatBubble('npc', "（内心独白：刚才那一刻，我好像感觉到了慕声心中的挣扎...）", "妙妙旁白");
+        }
+    };
+
+    function addChatBubble(type, text, tag) {
+        const area = document.getElementById('chatArea');
+        const div = document.createElement('div');
+        div.className = `bubble ${type}`;
+        div.innerHTML = `<b style="color:var(--primary); font-size:0.7rem; display:block;">${tag}</b>${text}`;
+        area.appendChild(div);
+        area.scrollTop = area.scrollHeight;
+    }
+</script>
+</body>
+</html>
