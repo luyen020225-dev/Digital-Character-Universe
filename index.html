@@ -28,7 +28,10 @@
         #aiPanel { width: 340px; background: var(--panel); border-left: 1px solid #222; display: flex; flex-direction: column; transition: 0.3s; }
         #aiPanel.collapsed { width: 0; overflow: hidden; border-left: none; }
         .panel-header { padding: 20px; border-bottom: 1px solid #222; display: flex; align-items: center; gap: 15px; }
-        .mate-avatar-sm { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary); cursor: pointer; object-fit: cover; background: #333; }
+        
+        /* 修改点：调整头像样式以支持图标/文字居中 */
+        .mate-avatar-sm { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary); cursor: pointer; background: #333; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; user-select: none; }
+        
         .identity-select { flex: 1; background: var(--gray); color: #fff; padding: 8px; border: 1px solid #333; border-radius: 6px; outline: none; }
         
         .chat-area { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
@@ -94,7 +97,8 @@
 
     <aside id="aiPanel">
         <div class="panel-header">
-            <img id="mateAvatar" class="mate-avatar-sm" src="https://puui.qpic.cn/vcover_hz_pic/0/mzc00200l2h9q6u1724395350436/0" onclick="openHomeModal()">
+            <!-- 修改点：将 img 替换为 div 以显示图标/文字 -->
+            <div id="mateAvatar" class="mate-avatar-sm" onclick="openHomeModal()">👧</div>
             <select class="identity-select" id="personaSelect" onchange="changePersona()">
                 <option value="assistant">AI陪伴助手</option>
                 <option value="miaomiao">凌妙妙</option>
@@ -167,10 +171,11 @@
     let currentView = 'system';
     let voPlayed = false;
 
+    // 修改点：更新 roles 中的 avatar 为文字/图标
     const roles = {
-        assistant: { name: 'AI助手', avatar: 'https://via.placeholder.com/100?text=AI', tag: '助手', welcome: '你好，我是你的追剧搭子。', replies: ["我也觉得这段剧情很有趣！", "你想听听接下来的剧透吗？", "慕声刚才那个眼神，你发现了吗？"] },
-        miaomiao: { name: '凌妙妙', avatar: 'https://puui.qpic.cn/vcover_hz_pic/0/mzc00200l2h9q6u1724395350436/0', tag: '凌妙妙', welcome: '嘘...别被慕声听到。', replies: ["哎呀，系统任务又增加了！", "攻略进度卡住了，呜呜呜~", "你觉得我穿这套衣服好看吗？", "嘘，这种话只能悄悄对我说哦！"] },
-        musheng: { name: '慕声', avatar: 'https://puui.qpic.cn/vcover_hz_pic/0/mzc00200l2h9q6u1724395350436/0', tag: '慕声', welcome: '何事？若无要紧事，别来烦我。', replies: ["离我阿姐远点。", "聒噪。", "别以为送我符咒我就会感激你。", "这种无聊的问题，我拒绝回答。", "你...为什么要管我的事？"] }
+        assistant: { name: 'AI助手', avatar: '👧', tag: '助手', welcome: '你好，我是你的追剧搭子。', replies: ["我也觉得这段剧情很有趣！", "你想听听接下来的剧透吗？", "慕声刚才那个眼神，你发现了吗？"] },
+        miaomiao: { name: '凌妙妙', avatar: '妙', tag: '凌妙妙', welcome: '嘘...别被慕声听到。', replies: ["哎呀，系统任务又增加了！", "攻略进度卡住了，呜呜呜~", "你觉得我穿这套衣服好看吗？", "嘘，这种话只能悄悄对我说哦！"] },
+        musheng: { name: '慕声', avatar: '声', tag: '慕声', welcome: '何事？若无要紧事，别来烦我。', replies: ["离我阿姐远点。", "聒噪。", "别以为送我符咒我就会感激你。", "这种无聊的问题，我拒绝回答。", "你...为什么要管我的事？"] }
     };
 
     const feedData = {
@@ -206,9 +211,10 @@
         }
     };
 
+    // 修改点：改变头像时由修改 src 变为修改 innerText
     function changePersona() {
         const p = document.getElementById('personaSelect').value;
-        document.getElementById('mateAvatar').src = roles[p].avatar;
+        document.getElementById('mateAvatar').innerText = roles[p].avatar;
         const area = document.getElementById('chatArea'); area.innerHTML = '';
         addChatBubble('npc', roles[p].welcome, roles[p].tag);
     }
